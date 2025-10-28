@@ -18,20 +18,53 @@ int main()
 	cout << "=== TCP-Client ===" << endl;
 	cout << "Verbinde mit Server " << SERVER_IP << ":" << SERVER_PORT << " ..." << endl;
 
-	// 1) Socket-Objekt fuer den Client erzeugen
-	Socket client(SERVER_IP, SERVER_PORT);
+	
 
-	// 2) Verbindung zum Server aufbauen (mehrfach versuchen)
-	while (client.connect() == 0)
+
+	bool istEnde = false;
+
+	while(true)
 	{
-		cout << ".";
-		Sleep(400); // 400ms warten, Server evtl. noch nicht gestartet
-	}
+		cout << "Wenn sie senden wollen geben sie: J ein " << endl;
+		cout << "Wenn sie nicht senden wollen geben sie: N ein" << endl;
+		cout << "Wenn sie etwas anderes eingeben wird dies als ERROR gewertet " << endl;
 
-	cout << "\nVerbindung erfolgreich aufgebaut!" << endl;
+		string weiter = "";
 
-	while (true)
-	{
+		cout << "\n> ";
+		std::getline(cin, weiter); // ganze Zeile einlesen
+
+		if (weiter == "J")
+		{
+			istEnde = false;
+		}
+		else if (weiter == "N")
+		{
+			istEnde = true;
+		}
+		else
+		{
+			istEnde = true;
+		}
+		
+		if (istEnde)
+		{
+			cout << "Verbindung nicht hergestellt" << endl;
+			break;
+		}
+
+		// 1) Socket-Objekt fuer den Client erzeugen
+		Socket client(SERVER_IP, SERVER_PORT);
+
+		// 2) Verbindung zum Server aufbauen (mehrfach versuchen)
+		while (client.connect() == 0)
+		{
+			cout << ".";
+			Sleep(400); // 400ms warten, Server evtl. noch nicht gestartet
+		}
+
+		cout << "\nVerbindung erfolgreich aufgebaut!" << endl;
+
 		// 3) Bedienungsanleitung fuer den Nutzer
 		cout << endl
 			<< "Verfuegbare Befehle:" << endl
@@ -60,14 +93,19 @@ int main()
 		// 5) Antwort vom Server lesen (bis '\n')
 		string antwort = client.readLine();
 		cout << "< " << antwort << endl;
+
+		// 6) Verbindung sauber beenden
+		client.close();
+		cout << "Client wurde beendet." << endl;
+		system("pause");
 	}
+
+	cout << "Kommunikation wurde beendet" << endl;
 
 	
 
-	// 6) Verbindung sauber beenden
-	//client.close();
+	
 
-	cout << "Client wurde beendet." << endl;
-	system("pause");
+
 	return 0;
 }
